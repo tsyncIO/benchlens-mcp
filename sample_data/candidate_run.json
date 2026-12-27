@@ -1,0 +1,12 @@
+{
+  "run_id": "build-2026.12.27-candidate",
+  "driver_version": "570.130.02",
+  "hardware": "RTX 4090 24GB",
+  "metrics": [
+    { "suite": "cyber-demo", "metric": "avg_fps", "value": 118.6, "unit": "fps", "higher_is_better": true },
+    { "suite": "cyber-demo", "metric": "p99_frame_ms", "value": 14.9, "unit": "ms", "higher_is_better": false },
+    { "suite": "raytrace-bench", "metric": "avg_fps", "value": 87.9, "unit": "fps", "higher_is_better": true },
+    { "suite": "raytrace-bench", "metric": "vram_peak_mb", "value": 12890, "unit": "MB", "higher_is_better": false },
+    { "suite": "cuda-gemm", "metric": "kernel_ms", "value": 1.41, "unit": "ms", "higher_is_better": false }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "issue_id": "ISSUE-1042",
+    "title": "Shader cache invalidation causes frame pacing spikes on new driver",
+    "tags": ["shader-cache", "pso", "p99_frame_ms", "avg_fps", "driver"],
+    "summary": "After minor driver upgrades, invalidated PSO caches trigger synchronous compilation stalls and elevated p99 frame times.",
+    "mitigation": "Pre-warm shader cache before timed capture window and verify hash stability."
+  },
+  {
+    "issue_id": "ISSUE-1088",
+    "title": "RT pass VRAM growth from unfreed staging buffers",
+    "tags": ["vram", "vram_peak_mb", "memory", "raytrace", "staging-buffer"],
+    "summary": "Transient ray-tracing staging buffers retained across frames increased peak VRAM by 10-15%.",
+    "mitigation": "Release scratch buffers at frame boundary and compare against baseline allocation trace."
+  }
+]

@@ -1,0 +1,7 @@
+2026-12-27T10:12:01Z INFO [runner] Starting suite cyber-demo on driver 570.130.02 (RTX 4090)
+2026-12-27T10:12:08Z WARN [shader-cache] Cache miss for pipeline hash 9f4c2a1; recompiling PSOs
+2026-12-27T10:12:14Z ERROR [telemetry] Frame pacing spike detected: p99_frame_ms=14.9 (baseline 9.8)
+2026-12-27T10:12:19Z WARN [memory] Peak VRAM climbed to 12890 MB (+12.9% vs baseline) during RT pass
+2026-12-27T10:12:25Z INFO [runner] Completed cyber-demo with status=WARN
+2026-12-27T10:12:30Z INFO [runner] Starting suite cuda-gemm on driver 570.130.02
+2026-12-27T10:12:34Z INFO [runner] Completed cuda-gemm with status=PASS (kernel_ms=1.41)
