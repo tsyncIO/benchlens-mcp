@@ -1,0 +1,15 @@
+services:
+  benchlens-api:
+    build: .
+    container_name: benchlens-mcp-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+      - benchlens_data:/app/data
+    environment:
+      - PYTHONPATH=/app/src
+    restart: unless-stopped
+
+volumes:
+  benchlens_data:

@@ -1,6 +1,6 @@
 # benchlens-mcp
 
-Local-first **MCP server**, **regression detection engine**, **log triage API**, and **human-in-the-loop (HITL) feedback store** for benchmark and service performance workflows.
+Local-first **MCP server**, **regression detection engine**, **log triage API**, **review dashboard**, and **human-in-the-loop (HITL) feedback store** for benchmark and service performance workflows.
 
 Built spec-first following [`github/spec-kit`](https://github.com/github/spec-kit) (`specs/001-benchlens-mcp/`), with Python dependencies managed by **`uv`**.
 
@@ -18,7 +18,7 @@ AI Agent (Claude / Codex / LangGraph)
           ▼
    Core Services (schemas.py · core.py · triage.py · db.py)
           │
-          ├── FastAPI REST API (/health, /runs/compare, /logs/search, /triage, /feedback)
+          ├── FastAPI REST API + Dashboard (http://localhost:8000/)
           └── SQLite HITL Store (reports + approve/reject/correct feedback)
 ```
 
@@ -34,14 +34,30 @@ PYTHONPATH=src uv run pytest -v
 # Run offline evaluation harness
 PYTHONPATH=src uv run python eval/eval_triage.py
 
-# Start FastAPI server
+# Start FastAPI server + dashboard at http://localhost:8000/
 PYTHONPATH=src uv run uvicorn benchlens_mcp.api:app --reload
 
 # Start FastMCP stdio server
 PYTHONPATH=src uv run python -m benchlens_mcp.mcp_server
 ```
 
+## Quickstart (Docker)
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:8000/** to run triage, inspect regressions and log evidence, and record Approve / Correct / Reject HITL feedback.
+
 ## MCP Tools
 - `compare_runs(baseline_file, candidate_file, threshold_pct=5.0)` — detects metric regressions and assigns severity (`low` | `medium` | `high`).
 - `search_logs(query, level, log_file, limit)` — regex/keyword search over multi-service logs with line numbers.
 - `lookup_known_issues(signature, issues_file, top_k)` — retrieves matching historical incidents and mitigation hints.
+
+## API Endpoints
+- `GET /` — BenchLens review dashboard
+- `GET /health` — service health check
+- `GET /runs/compare` — compare baseline vs. candidate benchmark JSON
+- `GET /logs/search` — search service logs with optional level filter
+- `POST /triage` — generate & persist a structured `TriageReport`
+- `POST /feedback` · `GET /feedback` — record & list HITL feedback

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BenchLens MCP — Regression &amp; Log Triage Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #faf9f6;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --line: #e4e4e7;
+      --accent: #2563eb;
+      --high: #dc2626;
+      --medium: #d97706;
+      --low: #16a34a;
+      --hl: #fef08a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Courier Prime', 'Courier New', monospace;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, rgba(24,24,27,0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24,24,27,0.055) 1px, transparent 1px),
+        linear-gradient(to right, rgba(24,24,27,0.095) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24,24,27,0.095) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      line-height: 1.55;
+    }
+    .container { width: min(100% - 2rem, 1080px); margin: 0 auto; padding: 2rem 0 4rem; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      border-bottom: 1.5px solid var(--ink); padding-bottom: 1rem; margin-bottom: 1.75rem;
+    }
+    h1 { margin: 0; font-size: 1.75rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface);
+      padding: 0.2rem 0.7rem; font-size: 0.8rem; font-weight: 700;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
+    .btn {
+      font-family: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      border: 1.5px solid var(--ink); border-radius: 8px; padding: 0.55rem 1rem;
+      background: var(--ink); color: #fff;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); background: var(--accent); }
+    .btn-ghost { background: var(--surface); color: var(--ink); }
+    .btn-ghost:hover { background: var(--hl); color: var(--ink); }
+    .card {
+      background: var(--surface); border: 1.5px solid var(--ink); border-radius: 10px;
+      padding: 1.25rem; box-shadow: 3px 3px 0 rgba(24,24,27,0.12); margin-bottom: 1.25rem;
+    }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+    .summary { background: linear-gradient(transparent 60%, var(--hl) 60%); display: inline; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px dashed #d4d4d8; }
+    .sev { padding: 0.12rem 0.45rem; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid var(--ink); }
+    .sev-high { background: #fee2e2; color: var(--high); }
+    .sev-medium { background: #fef3c7; color: var(--medium); }
+    .sev-low { background: #dcfce7; color: var(--low); }
+    .log-line { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); font-size: 0.84rem; }
+    .feedback-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.85rem; }
+    input[type="text"] {
+      flex: 1; min-width: 220px; font-family: inherit; padding: 0.5rem 0.7rem;
+      border: 1.5px solid var(--ink); border-radius: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="pill"><span class="dot"></span><span>MCP · Regression · Log Triage · HITL</span></div>
+        <h1>BenchLens MCP</h1>
+      </div>
+      <div style="display:flex; gap:0.6rem;">
+        <button class="btn" id="run-triage">Run Triage</button>
+      </div>
+    </header>
+
+    <div class="card" id="summary-card">
+      <h2>Triage Summary</h2>
+      <p id="summary-text" class="muted">Click "Run Triage" to compare baseline_run.json vs candidate_run.json and correlate logs + known issues.</p>
+      <div class="feedback-row" id="feedback-controls" style="display:none;">
+        <input type="text" id="feedback-notes" placeholder="Optional engineer note..." />
+        <button class="btn btn-ghost" data-status="approved">Approve</button>
+        <button class="btn btn-ghost" data-status="corrected">Correct</button>
+        <button class="btn btn-ghost" data-status="rejected">Reject</button>
+      </div>
+      <p id="feedback-msg" class="muted" style="margin-top:0.5rem;"></p>
+    </div>
+
+    <div class="card">
+      <h2>Detected Regressions</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Suite</th><th>Metric</th><th>Baseline</th><th>Candidate</th><th>Degradation</th><th>Severity</th>
+            </tr>
+          </thead>
+          <tbody id="reg-body">
+            <tr><td colspan="6" class="muted">No report loaded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Log Evidence</h2>
+        <div id="logs-list" class="muted">No evidence loaded yet.</div>
+      </div>
+      <div class="card">
+        <h2>Matched Known Issues &amp; Actions</h2>
+        <div id="issues-list" class="muted">No issues loaded yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentReportId = null;
+
+    async function runTriage() {
+      const btn = document.getElementById("run-triage");
+      btn.textContent = "Running...";
+      try {
+        const res = await fetch("/triage", { method: "POST" });
+        const data = await res.json();
+        currentReportId = data.report_id;
+
+        document.getElementById("summary-text").innerHTML =
+          `<span class="summary">${data.summary}</span> <span class="muted">(id: ${data.report_id} · confidence: ${data.confidence})</span>`;
+        document.getElementById("feedback-controls").style.display = "flex";
+        document.getElementById("feedback-msg").textContent = "";
+
+        const regBody = document.getElementById("reg-body");
+        regBody.innerHTML = data.regressions.map(r => `
+          <tr>
+            <td><strong>${r.suite}</strong></td>
+            <td><code>${r.metric}</code></td>
+            <td>${r.baseline_value} ${r.unit}</td>
+            <td>${r.candidate_value} ${r.unit}</td>
+            <td>${r.degradation_pct.toFixed(1)}%</td>
+            <td><span class="sev sev-${r.severity}">${r.severity.toUpperCase()}</span></td>
+          </tr>
+        `).join("") || '<tr><td colspan="6" class="muted">No regressions above threshold.</td></tr>';
+
+        document.getElementById("logs-list").innerHTML = data.evidence_logs.map(l => `
+          <div class="log-line"><strong>L${l.line_number} [${l.level}] [${l.service}]</strong> ${l.message}</div>
+        `).join("") || '<span class="muted">No WARN/ERROR logs found.</span>';
+
+        document.getElementById("issues-list").innerHTML = data.matched_issues.map(i => `
+          <div class="log-line">
+            <strong>${i.issue_id}</strong> (score ${i.score}) — ${i.title}<br/>
+            <span class="muted">Mitigation: ${i.mitigation}</span>
+          </div>
+        `).join("") || '<span class="muted">No known issues matched.</span>';
+      } catch (err) {
+        document.getElementById("summary-text").textContent = "Failed to run triage: " + err;
+      } finally {
+        btn.textContent = "Run Triage";
+      }
+    }
+
+    document.getElementById("run-triage").addEventListener("click", runTriage);
+    document.querySelectorAll("[data-status]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!currentReportId) return;
+        const notes = document.getElementById("feedback-notes").value;
+        const status = btn.dataset.status;
+        const res = await fetch("/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ report_id: currentReportId, status, notes })
+        });
+        if (res.ok) {
+          document.getElementById("feedback-msg").textContent = `Feedback saved: ${status} for ${currentReportId}.`;
+          document.getElementById("feedback-notes").value = "";
+        }
+      });
+    });
+
+    runTriage();
+  </script>
+</body>
+</html>

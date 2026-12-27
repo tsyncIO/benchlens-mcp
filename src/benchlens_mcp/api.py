@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from benchlens_mcp.core import (
     DEFAULT_DATA_DIR,
@@ -19,8 +23,21 @@ from benchlens_mcp.schemas import (
 )
 from benchlens_mcp.triage import build_triage_report
 
+WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+
 app = FastAPI(title="BenchLens MCP API", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 db = BenchLensDB()
+
+
+@app.get("/")
+def dashboard() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html")
 
 
 @app.get("/health")

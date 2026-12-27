@@ -23,7 +23,7 @@
 - [x] Write `tests/test_core.py` and verify with `uv run pytest`
 - [x] Write `eval/eval_triage.py` and run offline evaluation
 
-## Phase 3 — Frontend Dashboard & Docker
-- [ ] Scaffold minimal Next.js / TypeScript dashboard in `web/` (managed with `npm`/`pnpm`)
-- [ ] Add `Dockerfile` and `docker-compose.yml`
-- [ ] Update `README.md` with architecture diagram, quickstart, and demo instructions
+## Phase 3 — Dashboard & Docker
+- [x] Build dashboard UI in `web/index.html` served directly by FastAPI at `/`
+- [x] Add `Dockerfile` and `docker-compose.yml`
+- [x] Update `README.md` with architecture diagram, quickstart, and demo instructions
