@@ -40,6 +40,11 @@ def dashboard() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
 
 
+@app.get("/dist/app.js")
+def dashboard_js() -> FileResponse:
+    return FileResponse(WEB_DIR / "dist" / "app.js", media_type="application/javascript")
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "benchlens-mcp"}

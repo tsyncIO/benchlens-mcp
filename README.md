@@ -32,12 +32,25 @@ PYTHONPATH=src uv run pytest -v
 # Run offline evaluation harness
 PYTHONPATH=src uv run python eval/eval_triage.py
 
-# Start FastAPI server + dashboard at http://localhost:8000/
+# Start FastAPI server + TypeScript dashboard at http://localhost:8000/
 PYTHONPATH=src uv run uvicorn benchlens_mcp.api:app --reload
 
 # Start FastMCP stdio server
 PYTHONPATH=src uv run python -m benchlens_mcp.mcp_server
 ```
+
+## Frontend (`TypeScript`)
+
+```bash
+cd web
+npm run build
+```
+
+The compiled dashboard bundle is written to `web/dist/app.js` and served directly by FastAPI at `/dist/app.js`.
+
+## Vector Retrieval (`ChromaDB`)
+
+`src/benchlens_mcp/vector_store.py` provides an optional `query_issues_chroma()` helper that indexes `sample_data/known_issues.json` into ChromaDB for semantic similarity lookup.
 
 ## Quickstart (Docker)
 
