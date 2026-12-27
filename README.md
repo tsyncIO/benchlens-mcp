@@ -1,8 +1,6 @@
 # benchlens-mcp
 
-Local-first **MCP server**, **regression detection engine**, **log triage API**, **review dashboard**, and **human-in-the-loop (HITL) feedback store** for benchmark and service performance workflows.
-
-Built spec-first following [`github/spec-kit`](https://github.com/github/spec-kit) (`specs/001-benchlens-mcp/`), with Python dependencies managed by **`uv`**.
+Local-first **MCP server**, **regression detection engine**, **log triage API**, **review dashboard**, and **human-in-the-loop (HITL) feedback store** for benchmark and service performance workflows. Python dependencies are managed by **`uv`**.
 
 ## Architecture
 
