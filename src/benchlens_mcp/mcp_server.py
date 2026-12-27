@@ -5,7 +5,7 @@ import logging
 import time
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from benchlens_mcp.core import (
     DEFAULT_DATA_DIR,
@@ -19,7 +19,7 @@ from benchlens_mcp.core import (
 logger = logging.getLogger("benchlens.mcp")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-mcp = FastMCP("benchlens-mcp")
+mcp = MCPServer("benchlens-mcp")
 
 
 def _log_tool_call(tool: str, start: float, result_count: int) -> None:

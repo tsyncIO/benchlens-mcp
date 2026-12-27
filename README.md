@@ -65,6 +65,10 @@ Then open **http://localhost:8000/** to run triage, inspect regressions and log 
 - `search_logs(query, level, log_file, limit)` — regex/keyword search over multi-service logs with line numbers.
 - `lookup_known_issues(signature, issues_file, top_k)` — retrieves matching historical incidents and mitigation hints.
 
+## Sample Triage Analysis
+
+See [`docs/sample_analysis.md`](docs/sample_analysis.md) for the live MCP output captured across `build-2026.12.20-baseline` vs. `build-2026.12.27-candidate` (3 regressions flagged, worst `p99_frame_ms` +52.0%, 3 log evidence lines, 2 known-issue matches, confidence `0.9`).
+
 ## API Endpoints
 - `GET /` — BenchLens review dashboard
 - `GET /health` — service health check
